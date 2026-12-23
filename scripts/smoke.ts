@@ -1,46 +1,20 @@
-// Bun-only release tooling, never imported by application code.
-import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
+// Release check, never imported by application code. Boots the production
+// build exactly as the server runs it (`node .output/server/index.mjs`) and
+// verifies live reads, search routing and legacy hosts on every chain.
+import { existsSync } from "node:fs";
 
-const explicitConfig = process.argv[2];
-let config = explicitConfig;
-if (!config && existsSync(".wrangler/deploy/config.json")) {
-  const redirect = JSON.parse(readFileSync(".wrangler/deploy/config.json", "utf8")) as {
-    configPath?: string;
-  };
-  if (redirect.configPath) config = resolve(".wrangler/deploy", redirect.configPath);
-}
-config ??= [".output/server/wrangler.json", "dist/server/wrangler.json"].find(existsSync);
-if (!config || !existsSync(config)) {
-  throw new Error("No generated Worker configuration. Run bun run build before smoke:worker.");
+const entry = ".output/server/index.mjs";
+if (!existsSync(entry)) {
+  throw new Error("No production build. Run bun run build before bun run smoke.");
 }
 
 const port = 8797;
 const base = `http://127.0.0.1:${port}`;
-const child = Bun.spawn(
-  [
-    "bun",
-    "x",
-    "--no-install",
-    "wrangler",
-    "dev",
-    "--config",
-    resolve(config),
-    "--local",
-    "--ip",
-    "127.0.0.1",
-    "--port",
-    String(port),
-    "--inspector-port",
-    "0",
-    "--show-interactive-dev-session=false",
-  ],
-  {
-    env: { ...process.env, WRANGLER_SEND_METRICS: "false", BROWSER: "none" },
-    stdout: "inherit",
-    stderr: "inherit",
-  },
-);
+const child = Bun.spawn(["node", entry], {
+  env: { ...process.env, PORT: String(port), HOST: "127.0.0.1", NODE_ENV: "production" },
+  stdout: "inherit",
+  stderr: "inherit",
+});
 
 function read(path: string, init: RequestInit = {}): Promise<Response> {
   return fetch(`${base}${path}`, {
@@ -68,7 +42,7 @@ try {
   let ready = false;
   const deadline = Date.now() + 60_000;
   while (Date.now() < deadline) {
-    if (child.exitCode !== null) throw new Error("Worker exited before readiness.");
+    if (child.exitCode !== null) throw new Error("Server exited before readiness.");
     try {
       // A real HTTP response, even 404, proves the runtime is listening.
       await fetch(`${base}/__smoke_readiness`, { signal: AbortSignal.timeout(1000) });
@@ -78,7 +52,7 @@ try {
       await Bun.sleep(250);
     }
   }
-  if (!ready) throw new Error("Worker did not start within 60 seconds.");
+  if (!ready) throw new Error("Server did not start within 60 seconds.");
 
   // ── Hub ──
   const hubResponse = await checkedRead("/");
@@ -165,20 +139,25 @@ try {
     headers: { host: "explorer.texitcoin.org" },
   });
   const legacyPage = await read("/tx/abc", { headers: { host: "explorer.iskandercoin.com" } });
-  if (legacyApi.status === 200 && legacyPage.status === 301) {
-    assert(/^\d+$/.test(await legacyApi.text()), "Legacy host API did not answer.");
-    assert(
+  assert(
+    legacyApi.status === 200 && /^\d+$/.test(await legacyApi.text()),
+    "Legacy host API did not answer in place.",
+  );
+  assert(
+    legacyPage.status === 301 &&
       legacyPage.headers.get("location") === "https://explorer.honest.money/isk/tx/abc",
-      "Legacy host page did not redirect to the canonical URL.",
-    );
-    console.log("Legacy host handling verified over HTTP.");
-  } else {
-    // Some local runtimes pin the Host header; the routing logic itself is
-    // covered by tests/legacy-hosts.test.ts.
-    console.log("Local runtime does not forward a custom Host header; skipped HTTP legacy check.");
-  }
+    "Legacy host page did not redirect to the canonical URL.",
+  );
+  // Behind a reverse proxy the original host arrives as X-Forwarded-Host.
+  const forwarded = await read("/api/getblockcount", {
+    headers: { "x-forwarded-host": "explorer.zerochill.com" },
+  });
+  assert(
+    forwarded.status === 200 && /^\d+$/.test(await forwarded.text()),
+    "Legacy host was not recognised through X-Forwarded-Host.",
+  );
 
-  console.log("Worker smoke check passed: hub, TXC, ISK, ZCU, search routing and legacy APIs.");
+  console.log("Smoke check passed: hub, TXC, ISK, ZCU, search routing and legacy APIs.");
 } finally {
   child.kill("SIGTERM");
   await child.exited;

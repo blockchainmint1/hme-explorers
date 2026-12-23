@@ -1,0 +1,36 @@
+# systemd unit for the Honest Money Explorer.
+#
+#   sudo cp deploy/hme-explorers.service /etc/systemd/system/
+#   sudo cp .env.example /etc/hme-explorers.env   # then fill in, chmod 600
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now hme-explorers
+#
+# After each new build: sudo systemctl restart hme-explorers
+#
+# Adjust User, WorkingDirectory and the node path to match the box.
+
+[Unit]
+Description=Honest Money Explorer (TXC, ISK, ZCU)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=explorer
+WorkingDirectory=/opt/hme-explorers
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3000
+EnvironmentFile=-/etc/hme-explorers.env
+ExecStart=/usr/bin/node .output/server/index.mjs
+Restart=always
+RestartSec=2
+
+# The app only reads public chain data and writes nothing to disk.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

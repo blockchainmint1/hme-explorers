@@ -10,7 +10,7 @@ type RpcFailure = { result: null; error: { code: number; message: string }; id: 
 
 // Each chain has its own node, configured with <CHAIN>_RPC_ADDRESS,
 // <CHAIN>_RPC_USER and <CHAIN>_RPC_PASSWORD (e.g. TXC_RPC_ADDRESS, ISK_RPC_ADDRESS).
-// Env binds at request time on Workers, so always read it inside a function.
+// Read at call time, not import time, so a changed environment needs only a restart.
 function env(chain: UtxoChainId, key: "ADDRESS" | "USER" | "PASSWORD"): string {
   return process.env[`${chain.toUpperCase()}_RPC_${key}`] ?? "";
 }
@@ -27,7 +27,7 @@ function baseUrl(chain: UtxoChainId): string {
 }
 
 function authHeader(chain: UtxoChainId): string {
-  // btoa, not Buffer: this runs on Cloudflare Workers.
+  // btoa keeps this portable across server runtimes.
   return "Basic " + btoa(`${env(chain, "USER")}:${env(chain, "PASSWORD")}`);
 }
 

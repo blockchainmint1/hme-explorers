@@ -27,7 +27,7 @@ export async function requestJson<T>(url: string): Promise<T> {
   } catch {
     throw new ApiUnavailableError("The ZCU data source could not be reached.", 502);
   }
-  // Workers support manual/follow only. Reject redirects without contacting their target.
+  // Reject redirects without contacting their target.
   if (response.status >= 300 && response.status < 400) {
     throw new ApiUnavailableError("The ZCU data source returned an unexpected redirect.", 502);
   }

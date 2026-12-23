@@ -59,4 +59,5 @@ it truthful and hard to abuse. Follow them when changing anything.
 
 ## Before you finish
 
-Run `bun run check`. It must pass, including the Worker smoke test.
+Run `bun run check`. It must pass, including the smoke test, which boots the
+production server and reads live data from every chain.

@@ -68,7 +68,12 @@ function withSecurityHeaders(response: Response): Response {
 /** Requests arriving on a legacy single-chain host: see lib/legacy-hosts. */
 function applyLegacyHost(request: Request): Request | Response {
   const url = new URL(request.url);
-  const host = request.headers.get("host") ?? url.host;
+  // Behind nginx the original hostname arrives as X-Forwarded-Host (or as
+  // Host when the proxy passes it through).
+  const host =
+    request.headers.get("x-forwarded-host")?.split(",")[0]?.trim() ||
+    request.headers.get("host") ||
+    url.host;
   const action = legacyAction(host, url.pathname, url.search, request.method);
   if (action.type === "redirect") {
     return new Response(null, {

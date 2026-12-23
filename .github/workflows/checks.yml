@@ -8,13 +8,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
       - run: bun run lint
       - run: bun run test
       - run: bun run build
-        env:
-          NITRO_PRESET: cloudflare-module
-      - name: Run the built Worker and verify live reads on every chain
-        run: bun run smoke:worker
+      - name: Run the production server and verify live reads on every chain
+        run: bun run smoke
         timeout-minutes: 4
