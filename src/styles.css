@@ -1,0 +1,412 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+/* Fonts are self-hosted: the explorer makes no third-party font requests. */
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/oswald/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+@import "@fontsource/barlow/latin-400.css";
+@import "@fontsource/barlow/latin-500.css";
+@import "@fontsource/barlow/latin-600.css";
+@import "@fontsource/barlow/latin-700.css";
+@import "@fontsource/barlow-condensed/latin-600.css";
+@import "@fontsource/barlow-condensed/latin-700.css";
+@import "@fontsource/barlow-condensed/latin-800.css";
+@import "@fontsource/barlow-condensed/latin-800-italic.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system.
+ *
+ * One set of semantic tokens (background, card, primary, ...) drives every
+ * page. <html data-chain="..."> swaps the token values, so the shared pages
+ * take on each chain's identity without any per-chain component code:
+ *
+ *   (none)  Honest Money hub: ink, cream and lime
+ *   txc     TEXITcoin: warm black and lone-star red
+ *   isk     Iskander Coin: warm black and amber
+ *   zcu     Zero Chill Units: deep navy and cyan, condensed display type
+ *
+ * All colors use oklch. To add a semantic color: define it in :root and
+ * .dark, then register it in @theme inline as --color-<name>.
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-txc: var(--chain-txc);
+  --color-isk: var(--chain-isk);
+  --color-zcu: var(--chain-zcu);
+  --color-up: var(--up);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display-family);
+  --font-mono: var(--font-mono-family);
+}
+
+/* ── Constants available under every theme ── */
+:root {
+  --chain-txc: oklch(0.6 0.235 26);
+  --chain-isk: oklch(0.78 0.16 75);
+  --chain-zcu: oklch(0.76 0.15 210);
+  --up: oklch(0.62 0.17 150);
+  --font-mono-family:
+    "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-body:
+    "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display-family: "Oswald Variable", "Arial Narrow", sans-serif;
+  --signal-shadow: none;
+}
+.dark {
+  --up: oklch(0.76 0.18 150);
+}
+
+/* ── Hub: Honest Money (light) ── */
+:root {
+  --radius: 0.125rem;
+  --background: oklch(0.955 0.008 106);
+  --foreground: oklch(0.17 0.01 120);
+  --card: oklch(0.985 0.005 106);
+  --card-foreground: oklch(0.17 0.01 120);
+  --popover: oklch(0.985 0.005 106);
+  --popover-foreground: oklch(0.17 0.01 120);
+  --primary: oklch(0.5 0.14 128);
+  --primary-foreground: oklch(0.985 0.005 106);
+  --secondary: oklch(0.925 0.008 106);
+  --secondary-foreground: oklch(0.17 0.01 120);
+  --muted: oklch(0.915 0.008 106);
+  --muted-foreground: oklch(0.47 0.012 110);
+  --accent: oklch(0.9 0.012 106);
+  --accent-foreground: oklch(0.17 0.01 120);
+  --destructive: oklch(0.55 0.21 27);
+  --destructive-foreground: oklch(0.99 0.005 80);
+  --border: oklch(0.86 0.01 106);
+  --input: oklch(0.82 0.012 106);
+  --ring: oklch(0.5 0.14 128);
+  --chart-1: oklch(0.5 0.14 128);
+  --chart-2: oklch(0.55 0.15 180);
+  --chart-3: oklch(0.5 0.1 230);
+  --chart-4: oklch(0.7 0.16 80);
+  --chart-5: oklch(0.6 0.2 26);
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--secondary);
+  --sidebar-accent-foreground: var(--secondary-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+/* ── Hub: Honest Money (dark) ── */
+.dark {
+  --background: oklch(0.145 0.006 120);
+  --foreground: oklch(0.955 0.008 106);
+  --card: oklch(0.185 0.007 120);
+  --card-foreground: oklch(0.955 0.008 106);
+  --popover: oklch(0.185 0.007 120);
+  --popover-foreground: oklch(0.955 0.008 106);
+  --primary: oklch(0.85 0.2 128);
+  --primary-foreground: oklch(0.17 0.02 128);
+  --secondary: oklch(0.225 0.008 120);
+  --secondary-foreground: oklch(0.955 0.008 106);
+  --muted: oklch(0.21 0.007 120);
+  --muted-foreground: oklch(0.7 0.012 110);
+  --accent: oklch(0.26 0.01 120);
+  --accent-foreground: oklch(0.955 0.008 106);
+  --destructive: oklch(0.65 0.22 27);
+  --destructive-foreground: oklch(0.99 0.005 80);
+  --border: oklch(0.27 0.008 120);
+  --input: oklch(0.32 0.01 120);
+  --ring: oklch(0.85 0.2 128);
+  --chart-1: oklch(0.85 0.2 128);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.6 0.1 230);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.65 0.22 26);
+}
+
+/* ── TEXITcoin ── */
+:root[data-chain="txc"] {
+  --background: oklch(0.97 0.005 85);
+  --foreground: oklch(0.18 0.008 30);
+  --card: oklch(0.95 0.005 85);
+  --card-foreground: oklch(0.18 0.008 30);
+  --popover: oklch(0.98 0.005 85);
+  --popover-foreground: oklch(0.18 0.008 30);
+  --primary: oklch(0.58 0.22 26);
+  --primary-foreground: oklch(0.99 0.005 80);
+  --secondary: oklch(0.93 0.005 85);
+  --secondary-foreground: oklch(0.18 0.008 30);
+  --muted: oklch(0.91 0.005 85);
+  --muted-foreground: oklch(0.48 0.01 60);
+  --accent: oklch(0.82 0.12 80);
+  --accent-foreground: oklch(0.18 0.008 30);
+  --destructive: oklch(0.58 0.22 26);
+  --border: oklch(0.86 0.005 85);
+  --input: oklch(0.9 0.005 85);
+  --ring: oklch(0.58 0.22 26);
+  --chart-1: oklch(0.58 0.22 26);
+  --chart-2: oklch(0.55 0.15 180);
+  --chart-3: oklch(0.5 0.1 230);
+  --chart-4: oklch(0.75 0.18 80);
+  --chart-5: oklch(0.65 0.18 70);
+}
+.dark[data-chain="txc"] {
+  --background: oklch(0.14 0.008 30);
+  --foreground: oklch(0.97 0.008 80);
+  --card: oklch(0.18 0.009 30);
+  --card-foreground: oklch(0.97 0.008 80);
+  --popover: oklch(0.18 0.009 30);
+  --popover-foreground: oklch(0.97 0.008 80);
+  --primary: oklch(0.6 0.235 26);
+  --primary-foreground: oklch(0.99 0.005 80);
+  --secondary: oklch(0.23 0.009 30);
+  --secondary-foreground: oklch(0.97 0.008 80);
+  --muted: oklch(0.21 0.008 30);
+  --muted-foreground: oklch(0.7 0.014 60);
+  --accent: oklch(0.8 0.13 80);
+  --accent-foreground: oklch(0.14 0.008 30);
+  --destructive: oklch(0.6 0.235 26);
+  --border: oklch(0.27 0.009 30);
+  --input: oklch(0.23 0.009 30);
+  --ring: oklch(0.6 0.235 26);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+}
+
+/* ── Iskander Coin ── */
+:root[data-chain="isk"] {
+  --background: oklch(0.97 0.008 85);
+  --foreground: oklch(0.19 0.012 65);
+  --card: oklch(0.95 0.009 85);
+  --card-foreground: oklch(0.19 0.012 65);
+  --popover: oklch(0.98 0.006 85);
+  --popover-foreground: oklch(0.19 0.012 65);
+  --primary: oklch(0.56 0.13 68);
+  --primary-foreground: oklch(0.99 0.006 85);
+  --secondary: oklch(0.93 0.009 85);
+  --secondary-foreground: oklch(0.19 0.012 65);
+  --muted: oklch(0.91 0.009 85);
+  --muted-foreground: oklch(0.48 0.015 70);
+  --accent: oklch(0.88 0.07 85);
+  --accent-foreground: oklch(0.19 0.012 65);
+  --border: oklch(0.86 0.01 85);
+  --input: oklch(0.9 0.01 85);
+  --ring: oklch(0.56 0.13 68);
+  --chart-1: oklch(0.62 0.15 70);
+  --chart-2: oklch(0.55 0.15 180);
+  --chart-3: oklch(0.5 0.1 230);
+  --chart-4: oklch(0.6 0.2 26);
+  --chart-5: oklch(0.65 0.18 110);
+}
+.dark[data-chain="isk"] {
+  --background: oklch(0.145 0.008 65);
+  --foreground: oklch(0.97 0.01 85);
+  --card: oklch(0.185 0.01 65);
+  --card-foreground: oklch(0.97 0.01 85);
+  --popover: oklch(0.185 0.01 65);
+  --popover-foreground: oklch(0.97 0.01 85);
+  --primary: oklch(0.78 0.16 75);
+  --primary-foreground: oklch(0.17 0.02 65);
+  --secondary: oklch(0.23 0.011 65);
+  --secondary-foreground: oklch(0.97 0.01 85);
+  --muted: oklch(0.21 0.01 65);
+  --muted-foreground: oklch(0.71 0.018 75);
+  --accent: oklch(0.28 0.03 70);
+  --accent-foreground: oklch(0.97 0.01 85);
+  --border: oklch(0.275 0.012 65);
+  --input: oklch(0.24 0.011 65);
+  --ring: oklch(0.78 0.16 75);
+  --chart-1: oklch(0.78 0.16 75);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.6 0.1 230);
+  --chart-4: oklch(0.65 0.22 26);
+  --chart-5: oklch(0.8 0.17 110);
+}
+
+/* ── Zero Chill Units ── */
+:root[data-chain="zcu"] {
+  --radius: 0.25rem;
+  --background: oklch(0.975 0.008 220);
+  --foreground: oklch(0.19 0.032 244);
+  --card: oklch(0.995 0.004 220);
+  --card-foreground: oklch(0.19 0.032 244);
+  --popover: oklch(0.995 0.004 220);
+  --popover-foreground: oklch(0.19 0.032 244);
+  --primary: oklch(0.52 0.14 235);
+  --primary-foreground: oklch(0.99 0.005 220);
+  --secondary: oklch(0.93 0.018 230);
+  --secondary-foreground: oklch(0.22 0.035 244);
+  --muted: oklch(0.945 0.012 230);
+  --muted-foreground: oklch(0.46 0.03 240);
+  --accent: oklch(0.9 0.06 220);
+  --accent-foreground: oklch(0.2 0.04 244);
+  --destructive: oklch(0.57 0.22 25);
+  --destructive-foreground: oklch(0.99 0.005 220);
+  --border: oklch(0.85 0.026 235);
+  --input: oklch(0.78 0.035 235);
+  --ring: oklch(0.52 0.14 235);
+  --chart-1: oklch(0.69 0.17 220);
+  --chart-2: oklch(0.66 0.18 155);
+  --chart-3: oklch(0.7 0.19 45);
+  --chart-4: oklch(0.65 0.2 310);
+  --chart-5: oklch(0.72 0.16 85);
+  --signal-shadow: 0 0 28px color-mix(in oklab, var(--primary) 12%, transparent);
+  --font-body: "Barlow", ui-sans-serif, system-ui, sans-serif;
+  --font-display-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+}
+.dark[data-chain="zcu"] {
+  --background: oklch(0.105 0.025 255);
+  --foreground: oklch(0.94 0.018 220);
+  --card: oklch(0.145 0.032 252);
+  --card-foreground: oklch(0.94 0.018 220);
+  --popover: oklch(0.15 0.034 252);
+  --popover-foreground: oklch(0.94 0.018 220);
+  --primary: oklch(0.76 0.15 210);
+  --primary-foreground: oklch(0.12 0.028 252);
+  --secondary: oklch(0.19 0.038 250);
+  --secondary-foreground: oklch(0.9 0.02 220);
+  --muted: oklch(0.18 0.03 250);
+  --muted-foreground: oklch(0.66 0.035 235);
+  --accent: oklch(0.26 0.07 230);
+  --accent-foreground: oklch(0.95 0.015 220);
+  --destructive: oklch(0.65 0.22 28);
+  --destructive-foreground: oklch(0.98 0.01 25);
+  --border: oklch(0.25 0.04 250);
+  --input: oklch(0.32 0.045 245);
+  --ring: oklch(0.76 0.15 210);
+  --chart-1: oklch(0.76 0.15 210);
+  --chart-2: oklch(0.72 0.17 155);
+  --chart-3: oklch(0.7 0.2 35);
+  --chart-4: oklch(0.68 0.2 320);
+  --chart-5: oklch(0.77 0.16 90);
+  --signal-shadow: 0 0 32px color-mix(in oklab, var(--primary) 16%, transparent);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    min-width: 320px;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* The chain pages keep their own heading voice: plain sans on TXC and
+     ISK, condensed display type on ZCU. The hub opts in with .font-display. */
+  [data-chain="zcu"] :is(h1, h2, h3) {
+    font-family: var(--font-display-family);
+  }
+
+  [data-chain="zcu"] body {
+    background-image:
+      linear-gradient(color-mix(in oklab, var(--border) 20%, transparent) 1px, transparent 1px),
+      linear-gradient(
+        90deg,
+        color-mix(in oklab, var(--border) 20%, transparent) 1px,
+        transparent 1px
+      );
+    background-size: 48px 48px;
+    background-attachment: fixed;
+  }
+
+  .font-mono,
+  code,
+  pre,
+  .mono {
+    font-family: var(--font-mono-family);
+  }
+
+  .label-eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--color-muted-foreground);
+  }
+  [data-chain="zcu"] .label-eyebrow {
+    font-family: var(--font-mono-family);
+    font-size: 0.625rem;
+    font-weight: 700;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}
+
+@utility shadow-signal {
+  box-shadow: var(--signal-shadow);
+}
+@utility panel-scan {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--primary) 4%, transparent),
+    transparent 38%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
