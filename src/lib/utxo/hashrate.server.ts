@@ -4,8 +4,8 @@ import type { HashrateHistory } from "./chain.functions";
 // Hashrate for the UTXO chains. Two data paths, chosen per chain in the
 // registry and falling back to each other:
 //   "indexer" — GET /api/v1/mining/hashrate?window=… (computed from headers)
-//   "node"    — sample the chain's own node, else derive from the indexer's
-//               difficulty-adjustment series:
+//   "node"    — sample the chain's own node, else sample block headers from
+//               the indexer, else derive from its difficulty-adjustment series:
 //                 H ≈ difficulty * 2^32 / avg_block_time
 
 type Period = "7d" | "1m" | "3m" | "6m" | "1y" | "3y";
@@ -30,6 +30,15 @@ async function indexer<T>(chain: UtxoChainId, path: string): Promise<T> {
   if (!res.ok || !(res.headers.get("content-type") ?? "").includes("json"))
     throw new Error(`${res.status} ${path}`);
   return res.json() as Promise<T>;
+}
+
+async function indexerText(chain: UtxoChainId, path: string): Promise<string> {
+  const res = await fetch(`${UTXO_CHAINS[chain].upstream}${path}`, {
+    redirect: "manual",
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) throw new Error(`${res.status} ${path}`);
+  return (await res.text()).trim();
 }
 
 async function fromIndexerSeries(chain: UtxoChainId, period: Period): Promise<HashrateHistory> {
@@ -67,6 +76,36 @@ async function fromNodeSamples(chain: UtxoChainId): Promise<HashrateHistory> {
       out.push({ timestamp: blocks[i].time, avgHashrate: (blocks[i].difficulty * 2 ** 32) / dt });
   }
   if (out.length < 2) throw new Error("not enough node samples");
+  return { hashrates: out, currentHashrate: out[out.length - 1].avgHashrate };
+}
+
+// The same 7-day sampling without a node: the indexer returns a block's
+// time and difficulty for any height.
+async function fromIndexerSamples(chain: UtxoChainId): Promise<HashrateHistory> {
+  type B = { height: number; timestamp: number; difficulty: number };
+  const tip = Number(await indexerText(chain, "/api/v1/blocks/tip/height"));
+  if (!Number.isSafeInteger(tip)) throw new Error("no tip height");
+  const step = Math.round((12 * 3600) / UTXO_CHAINS[chain].blockTimeSec);
+  const heights = Array.from({ length: 15 }, (_, i) => tip - (14 - i) * step).filter((h) => h > 0);
+  const blocks = await Promise.all(
+    heights.map(async (h) => {
+      const page = await indexer<B[]>(chain, `/api/v1/blocks/${h}`);
+      const block = page.find((b) => b.height === h) ?? page[0];
+      if (!block) throw new Error(`no block at ${h}`);
+      return block;
+    }),
+  );
+  const out: Point[] = [];
+  for (let i = 1; i < blocks.length; i++) {
+    const dt = (blocks[i].timestamp - blocks[i - 1].timestamp) / step;
+    if (dt > 0) {
+      out.push({
+        timestamp: blocks[i].timestamp,
+        avgHashrate: (blocks[i].difficulty * 2 ** 32) / dt,
+      });
+    }
+  }
+  if (out.length < 2) throw new Error("not enough indexer samples");
   return { hashrates: out, currentHashrate: out[out.length - 1].avgHashrate };
 }
 
@@ -113,6 +152,7 @@ export async function hashrateHistory(
   } else if (period === "7d" && rpcConfigured(chain)) {
     attempts.push(() => fromNodeSamples(chain));
   }
+  if (period === "7d") attempts.push(() => fromIndexerSamples(chain));
   attempts.push(() => fromAdjustments(chain, period));
   if (UTXO_CHAINS[chain].hashrateSource !== "indexer")
     attempts.push(() => fromIndexerSeries(chain, period));

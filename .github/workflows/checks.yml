@@ -1,0 +1,20 @@
+name: Repository checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run lint
+      - run: bun run test
+      - run: bun run build
+        env:
+          NITRO_PRESET: cloudflare-module
+      - name: Run the built Worker and verify live reads on every chain
+        run: bun run smoke:worker
+        timeout-minutes: 4

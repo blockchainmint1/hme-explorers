@@ -85,9 +85,10 @@
 
 /* ── Constants available under every theme ── */
 :root {
-  --chain-txc: oklch(0.6 0.235 26);
-  --chain-isk: oklch(0.78 0.16 75);
-  --chain-zcu: oklch(0.76 0.15 210);
+  /* Chain colors, dark enough to read as text on the light themes. */
+  --chain-txc: oklch(0.55 0.22 26);
+  --chain-isk: oklch(0.56 0.13 68);
+  --chain-zcu: oklch(0.52 0.14 235);
   --up: oklch(0.62 0.17 150);
   --font-mono-family:
     "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -97,6 +98,9 @@
   --signal-shadow: none;
 }
 .dark {
+  --chain-txc: oklch(0.64 0.235 26);
+  --chain-isk: oklch(0.78 0.16 75);
+  --chain-zcu: oklch(0.76 0.15 210);
   --up: oklch(0.76 0.18 150);
 }
 

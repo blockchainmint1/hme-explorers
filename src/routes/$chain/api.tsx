@@ -189,10 +189,19 @@ function buildGroups(c: UtxoChainMeta): Group[] {
           path: "/api/v1/difficulty-adjustment",
           description: "Next retarget projection.",
         },
+        ...(c.hashrateSource === "indexer"
+          ? [
+              {
+                method: "GET" as const,
+                path: "/api/v1/mining/hashrate?window=1w",
+                description: "Hashrate series (window: 1d, 1w, 1m, 3m, 1y).",
+              },
+            ]
+          : []),
         {
           method: "GET",
-          path: "/api/v1/mining/hashrate/3d",
-          description: "3-day hashrate & difficulty series.",
+          path: "/api/v1/mining/difficulty-adjustments/1m",
+          description: "Past retargets: time, height, difficulty, change.",
         },
         {
           method: "GET",

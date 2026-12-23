@@ -123,49 +123,64 @@ function Charts() {
 
   const historySource = history?.points?.length ? marketSourceLabel(history.source) : "";
 
+  // Only show a series that exists. A missing price feed must not read as
+  // a flat line at zero, and it must not push the hashrate chart aside.
+  const hasPrice = priceData.length >= 2;
+  const hasVolume = volData.length >= 2;
+  const hasHashrate = hashData.length >= 2;
+  const shown = [hasPrice, hasVolume, hasHashrate].filter(Boolean).length;
+  if (!shown) return null;
+  const columns = shown === 3 ? "md:grid-cols-3" : shown === 2 ? "md:grid-cols-2" : "";
+
   return (
-    <section className="grid gap-3 md:grid-cols-3">
-      <ChartCard
-        label="Price · 30d"
-        value={priceLast ? formatUsd(priceLast) : "—"}
-        change={priceChange}
-        up={priceUp}
-        source={historySource}
-      >
-        <SparkChart
-          data={priceData}
-          color={priceUp ? "oklch(0.72 0.17 155)" : "var(--destructive)"}
-          formatY={(v) => formatUsd(v)}
-          formatX={fmtDate}
-        />
-      </ChartCard>
-      <ChartCard
-        label="Volume · 30d"
-        value={volLast ? formatUsd(volLast, { compact: true }) : "—"}
-        change={volChange}
-        up={volUp}
-        source={historySource}
-      >
-        <SparkChart
-          data={volData}
-          color="var(--primary)"
-          formatY={(v) => formatUsd(v, { compact: true })}
-          formatX={fmtDate}
-        />
-      </ChartCard>
-      <ChartCard
-        label="Network hashrate · 7 days"
-        value={hashLast ? formatHashrate(hashLast) : "—"}
-        change={hashChange}
-        up={hashUp}
-      >
-        <SparkChart
-          data={hashData}
-          color="var(--primary)"
-          formatY={(v) => formatHashrate(v)}
-          formatX={fmtDate}
-        />
-      </ChartCard>
+    <section className={`grid gap-3 ${columns}`}>
+      {hasPrice && (
+        <ChartCard
+          label="Price · 30d"
+          value={formatUsd(priceLast)}
+          change={priceChange}
+          up={priceUp}
+          source={historySource}
+        >
+          <SparkChart
+            data={priceData}
+            color={priceUp ? "var(--up)" : "var(--destructive)"}
+            formatY={(v) => formatUsd(v)}
+            formatX={fmtDate}
+          />
+        </ChartCard>
+      )}
+      {hasVolume && (
+        <ChartCard
+          label="Volume · 30d"
+          value={formatUsd(volLast, { compact: true })}
+          change={volChange}
+          up={volUp}
+          source={historySource}
+        >
+          <SparkChart
+            data={volData}
+            color="var(--primary)"
+            formatY={(v) => formatUsd(v, { compact: true })}
+            formatX={fmtDate}
+          />
+        </ChartCard>
+      )}
+      {hasHashrate && (
+        <ChartCard
+          label="Network hashrate · 7 days"
+          value={formatHashrate(hashLast)}
+          change={hashChange}
+          up={hashUp}
+        >
+          <SparkChart
+            data={hashData}
+            color="var(--primary)"
+            formatY={(v) => formatHashrate(v)}
+            formatX={fmtDate}
+          />
+        </ChartCard>
+      )}
     </section>
   );
 }

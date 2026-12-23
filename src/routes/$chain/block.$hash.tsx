@@ -23,9 +23,11 @@ export const Route = createFileRoute("/$chain/block/$hash")({
   },
   loader: async ({ params, context: { queryClient } }) => {
     const c = utxoChain(params.chain).id;
-    void queryClient.prefetchQuery(blockTxidsQO(c, params.hash));
+    // Both are awaited so the server and the browser render the same list.
+    const txids = queryClient.prefetchQuery(blockTxidsQO(c, params.hash));
     try {
       await queryClient.ensureQueryData(blockQO(c, params.hash));
+      await txids;
     } catch (e) {
       if (e instanceof NotFoundError) throw notFound();
       throw e;

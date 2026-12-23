@@ -70,11 +70,7 @@ export function SearchBar({
           autoCorrect="off"
           spellCheck={false}
           enterKeyHint="search"
-          placeholder={
-            lg
-              ? "Search any chain: block height, hash, transaction or address"
-              : "Search all chains"
-          }
+          placeholder={lg ? "Height, hash, transaction or address" : "Search all chains"}
           aria-label="Search all chains by block height, hash, transaction or address"
           aria-invalid={invalid || undefined}
           className={`min-w-0 flex-1 bg-transparent pr-3 font-mono outline-none placeholder:font-sans placeholder:text-sm placeholder:text-muted-foreground ${height} ${lg ? "pl-11 text-base" : "pl-9 text-sm"}`}
